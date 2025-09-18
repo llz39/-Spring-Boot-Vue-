@@ -1,0 +1,118 @@
+<script lang="ts" setup>
+import axios from 'axios';
+import { ElMessage } from 'element-plus';
+import { onMounted, ref } from 'vue';
+import { useRouter, useRoute } from 'vue-router';
+
+
+
+const router = useRouter()
+const route = useRoute()
+const user = ref(JSON.parse(localStorage.getItem('user')))
+
+const form = ref({
+    id: user.value.id,
+    nickname: user.value.nickname,
+    email: user.value.email,
+    password: '',
+    avatar: user.value.avatar
+})
+console.log(form.value)
+
+const owninformation = ref([
+    {
+        image: '/首页.png',
+        text: '我的首页',
+        routename: 'my'
+    },
+    {
+        image: '/书架.png',
+        text: '我的书架',
+        routename: 'shujia'
+    },
+    {
+        image: '/书.png',
+        text: '最近阅读',
+        routename: 'recentRead'
+    }
+])
+
+const handleInformationClick = (routename: string) => {
+    if (routename) {
+        router.push({ name: routename });
+    }
+};
+
+const logout = () => {
+    localStorage.removeItem('user')
+    user.value = null
+    router.push({ name: 'denglu' })
+}
+
+const pushToshouye = () => {
+    router.push({ name: 'shouye' })
+}
+
+const pushToSetting = () => {
+    router.push({ name: 'setting' })
+}
+
+
+</script>
+
+<template>
+    <div
+        style="width: 100%;height:68px;background-color: #3E3D43;display: flex; align-items: center;justify-content: center;flex-direction: column;">
+        <el-row justify="space-around">
+            <el-row>
+                <img src="/起点中文网.png" alt="起点中文网" style="height: 45px;width: 45px;"><span
+                    style="font-size: 30px;color: white;margin-right: 100px;">个人中心</span>
+            </el-row>
+            <el-row style="display: flex;align-items: center;justify-content: center;">
+                <el-button v-for="(infor, index) in owninformation" class="myinformation"
+                    @click="handleInformationClick(infor.routename)">
+                    <img :src="infor.image" :alt="infor.text + '图标'"
+                        style="height: 32px;width: 32px;margin-right: 10px;">
+                    <span>{{ infor.text }}</span>
+                </el-button>
+                <el-button class="myinformation" @click="pushToshouye">
+                    <span>起点首页</span>
+                </el-button>
+                <el-dropdown placement="bottom-start">
+                    <el-button class="myinformation">
+                        <img :src="user.avatar" alt="用户头像" style="width: 20px;height: 20px;border-radius: 50px;">
+                        {{ user.nickname }}</el-button>
+                    <template #dropdown>
+                        <el-dropdown-item><span>充值</span></el-dropdown-item>
+                        <el-dropdown-item @click="pushToSetting"><span>个人设置</span></el-dropdown-item>
+                        <el-dropdown-item @click="logout"><span>退出登录</span></el-dropdown-item>
+                    </template>
+                </el-dropdown>
+            </el-row>
+        </el-row>
+    </div>
+
+    <el-row
+        style="width: 1200px;background-color: #F7F6F2;height: 300px;border-radius: 20px;margin-left: 20%;margin-top: 30px;align-items: center;">
+        <img :src="user.avatar" alt="用户头像" style="width: 100px;height: 100px;border-radius: 50px;margin: 30px;">
+        <div style="display: flex;flex-direction: column;">
+            <span>昵称：{{ user.nickname }}</span>
+            <span>e-mail：{{ user.email }}</span>
+        </div>
+        <img src="/设置.png" alt="设置" style="margin-left: 700px;" @click="pushToSetting">
+    </el-row>
+
+</template>
+
+<style scoped>
+.myinformation {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 20px;
+    margin-right: 35px;
+    background-color: #3E3D43;
+    border-width: 0px;
+}
+</style>
